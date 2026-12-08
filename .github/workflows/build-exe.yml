@@ -44,6 +44,9 @@ jobs:
           $src = (Get-ChildItem dist -Filter *.exe | Select-Object -First 1).FullName
           Copy-Item $src "vocarandom-ver3.exe"
           $asset = "vocarandom-ver3.exe#영단어 랜덤화 프로그램 ver3.exe"
+          # 릴리스 태그를 항상 최신 main 커밋에 맞춤
+          git tag -f v3.0
+          git push -f origin refs/tags/v3.0
           gh release view v3.0 *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release delete-asset v3.0 ver3.exe -y 2>$null
