@@ -40,11 +40,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $exe = (Get-ChildItem dist -Filter *.exe | Select-Object -First 1).FullName
+          # GitHub 릴리스 파일 이름은 한글을 지원하지 않아 영문 이름으로 올리고, 한글 이름은 표시 이름(label)으로 붙임
+          $src = (Get-ChildItem dist -Filter *.exe | Select-Object -First 1).FullName
+          Copy-Item $src "vocarandom-ver3.exe"
+          $asset = "vocarandom-ver3.exe#영단어 랜덤화 프로그램 ver3.exe"
           gh release view v3.0 *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload v3.0 "$exe" --clobber
+            gh release delete-asset v3.0 ver3.exe -y 2>$null
+            gh release upload v3.0 "$asset" --clobber
           } else {
-            gh release create v3.0 "$exe" --title "영단어 랜덤화 프로그램 ver.3 (최종)" --notes "하이픈(-)과 아포스트로피(')로 이어진 단어를 한 단어로 인식하도록 수정한 최종 버전입니다. 아래 exe 파일을 내려받아 바로 실행하세요."
+            gh release create v3.0 "$asset" --title "영단어 랜덤화 프로그램 ver.3 (최종)" --notes "하이픈(-)과 아포스트로피(')로 이어진 단어를 한 단어로 인식하도록 수정한 최종 버전입니다. 아래 exe 파일을 내려받아 바로 실행하세요."
           }
-          exit 0
+          if ($LASTEXITCODE -ne 0) { exit 1 }

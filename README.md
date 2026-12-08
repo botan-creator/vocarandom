@@ -28,7 +28,7 @@
 
 ## 다운로드
 
-[Releases](../../releases) 에서 `영단어 랜덤화 프로그램 ver3.exe` 를 내려받아 실행하세요. 설치는 필요 없습니다.
+[Releases](../../releases) 에서 `vocarandom-ver3.exe` (영단어 랜덤화 프로그램 ver3) 를 내려받아 실행하세요. 설치는 필요 없습니다.
 
 ## 버전
 
