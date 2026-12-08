@@ -6,7 +6,16 @@ from tkinter import ttk
 # 설정
 # =========================
 
-ALLOWED_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ[]~ ")
+# ver3: 하이픈(-)과 아포스트로피(' ’)를 단어 안의 글자로 인식
+#       (예: well-known, don't 가 쪼개지지 않고 한 단어로 추출됨)
+ALLOWED_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ[]~ -'’")
+
+# 단어/구의 앞뒤에만 붙어 있으면 떼어낼 문자 (예: "apple -" → "apple")
+EDGE_CHARS = " -'’"
+
+
+def clean_phrase(raw: str) -> str:
+    return raw.strip(EDGE_CHARS).lower()
 
 # =========================
 # 추출 로직
@@ -17,7 +26,7 @@ def extract_unique_phrases(text: str) -> list[str]:
     buf = []
 
     def flush():
-        phrase_raw = "".join(buf).strip()
+        phrase_raw = "".join(buf).strip(EDGE_CHARS)
         # ✅ 영어 알파벳이 1개 이상 있을 때만 추출
         if phrase_raw and any(("a" <= c.lower() <= "z") for c in phrase_raw):
             phrases.append(phrase_raw.lower())
@@ -48,7 +57,7 @@ def extract_unique_phrases(text: str) -> list[str]:
 class WordToolApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("영단어 랜덤화 프로그램 ver.2")
+        self.title("영단어 랜덤화 프로그램 ver.3")
         self.geometry("920x800")
 
         self.extracted_words = []
@@ -102,7 +111,7 @@ class WordToolApp(tk.Tk):
 
         self.memo_text = tk.Text(
             self,
-            height=6,
+            height=7,
             wrap="word",
             background="#F5F5F5"
         )
@@ -115,6 +124,7 @@ class WordToolApp(tk.Tk):
             "2) [추출 / 셔플] 버튼을 누르면 영어 단어·구만 순서가 랜덤화 되어 추출됩니다.\n"
             "   이때, 한글과 숫자는 모두 자동으로 걸러지며 모든 글자가 소문자로 변환됩니다.\n"
             "   특수문자 []과 ~은 유지됩니다. 한개의 구는 하나로 인식됩니다.\n"
+            "   하이픈(-)이나 아포스트로피(')로 이어진 단어(well-known, don't)도 한 단어로 인식됩니다.\n"
             "3) [결과 복사] 버튼을 사용하여 문제지 파일에 붙여넣습니다.\n"
             "**입력칸 또는 출력칸에서 단어를 클릭하면 반대쪽 칸에 하이라이트로 표시됩니다.(해당 단어가 제대로 추출되었는지 확인용)"
         )
@@ -176,7 +186,7 @@ class WordToolApp(tk.Tk):
         while end < len(text) and text[end] in ALLOWED_CHARS:
             end += 1
 
-        return text[start:end].strip().lower()
+        return clean_phrase(text[start:end])
 
     # -------------------------
     # 입력 클릭
